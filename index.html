@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>占有欲程度测试 | 福颂心灵实验室</title>
+    <style>
+        :root {
+            --primary-color: #e6e6fa; /* 浅紫色 */
+            --secondary-color: #d8bfd8; /* 蓟色 */
+            --accent-color: #9370db; /* 中紫色 */
+            --text-color: #4b0082; /* 靛蓝色 */
+            --light-color: #f5f5f5; /* 浅灰色 */
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+        
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        /* 封面样式 */
+        .cover-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .cover-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+        
+        .cover-description {
+            margin: 25px 0;
+            text-align: left;
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+        
+        /* 测试部分样式 */
+        .test-container {
+            display: none;
+        }
+        
+        .progress-container {
+            margin-bottom: 25px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+        
+        .question-container {
+            display: none;
+        }
+        
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background-color: var(--accent-color);
+            color: white;
+            border-color: var(--text-color);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        button:hover {
+            background-color: var(--text-color);
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* 结果部分样式 */
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-title {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+        
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--text-color);
+            margin: 20px 0;
+        }
+        
+        .result-percentage {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .result-description {
+            text-align: left;
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .restart-btn {
+            margin-top: 30px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+            
+            button {
+                padding: 10px 20px;
+            }
+            
+            .cover-icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 封面部分 -->
+        <div class="cover-container" id="cover-container">
+            <header>
+                <h1>占有欲程度测试</h1>
+                <p class="subtitle">基于心理学研究的28道科学测试题</p>
+            </header>
+            
+            <div class="cover-icon">💜</div>
+            
+            <div class="cover-description">
+                <p>本测试基于心理学研究，通过28个问题评估您在亲密关系中的占有欲程度。</p>
+                <p>测试大约需要5-7分钟完成，请根据您的真实感受选择最符合的选项。</p>
+                <p>测试结果将以百分比形式展示，数值越高表示占有欲程度越强。</p>
+            </div>
+            
+            <button class="start-btn" id="start-btn">开始测试</button>
+        </div>
+        
+        <!-- 测试部分 -->
+        <div class="test-container" id="test-container">
+            <header>
+                <h1>占有欲程度测试</h1>
+                <p class="subtitle">基于心理学研究的28道科学测试题</p>
+            </header>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="progress-text">
+                    <span>进度: <span id="current-question">1</span>/28</span>
+                    <span id="progress-percent">4%</span>
+                </div>
+            </div>
+            
+            <div id="questions-container">
+                <!-- 问题将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="navigation">
+                <button id="prev-btn" disabled>上一题</button>
+                <button id="next-btn">下一题</button>
+            </div>
+        </div>
+        
+        <!-- 结果部分 -->
+        <div class="result-container" id="result-container">
+            <h2 class="result-title">测试结果</h2>
+            <div class="result-score" id="result-score">0%</div>
+            <p class="result-percentage">占有欲程度百分比</p>
+            <div class="result-description" id="result-description">
+                <!-- 结果描述将通过JavaScript动态生成 -->
+            </div>
+            <button class="restart-btn" id="restart-btn">重新测试</button>
+        </div>
+    </div>
+    
+    <footer>
+        @福颂心灵实验室
+    </footer>
+
+    <script>
+        // 测试问题数据
+        const questions = [
+            "当你的伴侣与异性朋友单独相处时，你会感到不安吗？",
+            "你是否经常查看伴侣的手机或社交媒体？",
+            "如果伴侣不立即回复你的消息，你会感到焦虑吗？",
+            "你是否要求伴侣随时告知他们的行踪？",
+            "当伴侣与朋友外出时，你会感到被冷落吗？",
+            "你是否会因为伴侣赞美他人而感到嫉妒？",
+            "你是否试图限制伴侣与某些朋友的交往？",
+            "当伴侣关注他人时，你会感到不安吗？",
+            "你是否会因为伴侣过去的感情经历而感到不安？",
+            "你是否要求伴侣删除与前任的联系方式？",
+            "当伴侣与同事相处时间较长时，你会感到不适吗？",
+            "你是否会因伴侣的社交活动而感到威胁？",
+            "你是否会因伴侣不带你参加某些活动而生气？",
+            "你是否会检查伴侣的衣物或物品以寻找可疑迹象？",
+            "当伴侣与家人相处时间较长时，你会感到被忽视吗？",
+            "你是否会因为伴侣关注社交媒体上的他人而感到不安？",
+            "你是否会要求伴侣减少与异性的工作往来？",
+            "当伴侣收到异性的礼物时，你会感到不安吗？",
+            "你是否会因为伴侣不按照你的期望行事而感到愤怒？",
+            "你是否会因伴侣的独立决定而感到不安？",
+            "当伴侣有自己的兴趣爱好时，你会感到被冷落吗？",
+            "你是否会要求伴侣将你放在所有关系的首位？",
+            "当伴侣与朋友分享私人话题时，你会感到嫉妒吗？",
+            "你是否会因伴侣不经常表达爱意而感到不安全？",
+            "当伴侣与前任保持友好关系时，你会感到威胁吗？",
+            "你是否会因伴侣的社交圈扩大而感到不安？",
+            "当伴侣不征求你的意见做决定时，你会感到被忽视吗？",
+            "你是否会因伴侣的独立性而感到威胁？"
+        ];
+
+        // 初始化变量
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+        const coverContainer = document.getElementById('cover-container');
+        const testContainer = document.getElementById('test-container');
+        const questionsContainer = document.getElementById('questions-container');
+        const progressBar = document.getElementById('progress');
+        const currentQuestionElement = document.getElementById('current-question');
+        const progressPercent = document.getElementById('progress-percent');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const resultContainer = document.getElementById('result-container');
+        const resultScore = document.getElementById('result-score');
+        const resultDescription = document.getElementById('result-description');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // 开始测试
+        startBtn.addEventListener('click', startTest);
+
+        // 初始化问题
+        function initializeQuestions() {
+            questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = `question-container ${index === 0 ? 'active' : ''}`;
+                questionDiv.id = `question-${index}`;
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question';
+                questionText.textContent = `${index + 1}. ${question}`;
+                
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                const optionLabels = [
+                    "非常不符合",
+                    "不太符合",
+                    "一般",
+                    "比较符合",
+                    "非常符合"
+                ];
+                
+                optionLabels.forEach((label, optionIndex) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.textContent = label;
+                    optionDiv.dataset.value = optionIndex + 1;
+                    
+                    optionDiv.addEventListener('click', () => {
+                        selectOption(index, optionIndex);
+                    });
+                    
+                    optionsDiv.appendChild(optionDiv);
+                });
+                
+                questionDiv.appendChild(questionText);
+                questionDiv.appendChild(optionsDiv);
+                questionsContainer.appendChild(questionDiv);
+            });
+            
+            updateProgress();
+        }
+
+        // 选择选项
+        function selectOption(questionIndex, optionIndex) {
+            // 清除之前的选择
+            const options = document.querySelectorAll(`#question-${questionIndex} .option`);
+            options.forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // 设置新选择
+            options[optionIndex].classList.add('selected');
+            answers[questionIndex] = optionIndex + 1;
+            
+            // 如果当前是最后一题，更新按钮文本
+            if (questionIndex === questions.length - 1) {
+                nextBtn.textContent = '查看结果';
+            }
+            
+            updateNavigation();
+        }
+
+        // 更新导航按钮状态
+        function updateNavigation() {
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.disabled = answers[currentQuestion] === null;
+            } else {
+                nextBtn.disabled = answers[currentQuestion] === null;
+            }
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentQuestionElement.textContent = currentQuestion + 1;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+        }
+
+        // 显示下一题
+        function showNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion++;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+                updateNavigation();
+            } else {
+                // 显示结果
+                showResults();
+            }
+        }
+
+        // 显示上一题
+        function showPrevQuestion() {
+            if (currentQuestion > 0) {
+                document.getElementById(`question-${currentQuestion}`).classList.remove('active');
+                currentQuestion--;
+                document.getElementById(`question-${currentQuestion}`).classList.add('active');
+                updateProgress();
+                updateNavigation();
+            }
+        }
+
+        // 显示结果
+        function showResults() {
+            // 计算总分
+            const totalScore = answers.reduce((sum, answer) => sum + answer, 0);
+            const maxScore = questions.length * 5;
+            const percentage = Math.round((totalScore / maxScore) * 100);
+            
+            // 显示结果容器
+            testContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            
+            // 设置分数
+            resultScore.textContent = `${percentage}%`;
+            
+            // 设置结果描述
+            let description = '';
+            if (percentage <= 20) {
+                description = `
+                    <h3>极低占有欲 (0-20%)</h3>
+                    <p>您的占有欲程度非常低，表明您在关系中非常独立和信任对方。您尊重伴侣的个人空间和自由，这有助于建立健康的关系。然而，有时适度的关注和投入也是关系中的重要元素。</p>
+                `;
+            } else if (percentage <= 40) {
+                description = `
+                    <h3>较低占有欲 (21-40%)</h3>
+                    <p>您的占有欲程度较低，表明您在关系中较为理性和平衡。您能够给予伴侣适当的空间，同时保持对关系的投入。这种平衡有助于建立稳定而健康的关系。</p>
+                `;
+            } else if (percentage <= 60) {
+                description = `
+                    <h3>中等占有欲 (41-60%)</h3>
+                    <p>您的占有欲程度处于中等水平，表明您在关系中既有投入也有保留。您可能在某些情况下会感到不安或嫉妒，但通常能够理性处理这些情绪。保持这种平衡有助于关系的健康发展。</p>
+                `;
+            } else if (percentage <= 80) {
+                description = `
+                    <h3>较高占有欲 (61-80%)</h3>
+                    <p>您的占有欲程度较高，表明您在关系中可能过于投入或控制。这可能导致您和伴侣感到压力。建议您尝试培养更多的信任，给予彼此适当的空间，这有助于建立更健康的关系。</p>
+                `;
+            } else {
+                description = `
+                    <h3>极高占有欲 (81-100%)</h3>
+                    <p>您的占有欲程度非常高，这可能对您的关系造成负面影响。过度控制和不信任可能损害关系的健康。建议您寻求专业帮助，学习建立更健康的依恋模式和沟通方式。</p>
+                `;
+            }
+            
+            resultDescription.innerHTML = description;
+        }
+
+        // 开始测试
+        function startTest() {
+            coverContainer.style.display = 'none';
+            testContainer.style.display = 'block';
+            initializeQuestions();
+            updateNavigation();
+        }
+
+        // 重新开始测试
+        function restartTest() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            
+            // 重置UI
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            document.querySelectorAll('.question-container').forEach((container, index) => {
+                container.classList.remove('active');
+                if (index === 0) {
+                    container.classList.add('active');
+                }
+            });
+            
+            resultContainer.style.display = 'none';
+            coverContainer.style.display = 'block';
+            nextBtn.textContent = '下一题';
+            
+            updateProgress();
+            updateNavigation();
+        }
+
+        // 事件监听
+        prevBtn.addEventListener('click', showPrevQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        restartBtn.addEventListener('click', restartTest);
+
+        // 初始化
+        updateNavigation();
+    </script>
+</body>
+</html>
